@@ -1,12 +1,10 @@
-version: '3'
-
 services:
 
   redis:
     image: redis
     restart: always
     ports:
-      - 6379:6379
+      - "127.0.0.1:6379:6379"
       
   db:
     image: mariadb
@@ -14,7 +12,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_SUPER_USER_PW}
     ports:
-      - 3306:3306
+      - "127.0.0.1:3306:3306"
     volumes:
       # - ./init:/docker-entrypoint-initdb.d
       - ${DATABASE_DATA}:/var/lib/mysql
@@ -23,7 +21,7 @@ services:
     image: adminer
     restart: always
     ports:
-      - 9091:8080
+      - "127.0.0.1:9091:8080"
 
   rabbitmq:
     #image: rabbitmq
@@ -31,17 +29,17 @@ services:
     hostname: rabbitmq
     restart: always
     ports:
-      - 5672:5672
-      - 15672:15672
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     volumes:
       - ${RABBITMQ_DATA}:/var/lib/rabbitmq
 
   webapp:
-    image: hulk66/timeline_be:${IMAGE_VERSION}
-    # build: backend
+    image: timeline-backend:${IMAGE_VERSION}
+    build: backend
     restart: always
     ports: 
-      - 9092:5000
+      - "127.0.0.1:9092:5000"
     volumes:
       - ${ASSET_PATH}:/photos
       - ${PREVIEW_PATH}:/preview
@@ -66,7 +64,7 @@ services:
       - rabbitmq
 
   worker:
-    image: hulk66/timeline_be:${IMAGE_VERSION}
+    image: timeline-backend:${IMAGE_VERSION}
     # build: backend
     restart: always
     environment:
@@ -95,7 +93,7 @@ services:
       - rabbitmq
 
   transcoder:
-    image: hulk66/timeline_be:${IMAGE_VERSION}
+    image: timeline-backend:${IMAGE_VERSION}
     # build: backend
     restart: always
     environment:
@@ -135,7 +133,7 @@ services:
       - webapp
 
   watchdog:
-    image: hulk66/timeline_be:${IMAGE_VERSION}
+    image: timeline-backend:${IMAGE_VERSION}
     # build: backend
     restart: always
     environment:

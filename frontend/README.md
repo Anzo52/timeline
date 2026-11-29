@@ -1,8 +1,9 @@
 # timeline
 
 ## Project setup
+The current baseline uses Node.js 16 and npm 8.
 ```
-npm install
+npm ci
 ```
 
 ### Compiles and hot-reloads for development
@@ -15,10 +16,7 @@ npm run serve
 npm run build
 ```
 
-### Run your tests
-```
-npm run test
-```
+There is currently no frontend test script.
 
 ### Lints and fixes files
 ```
