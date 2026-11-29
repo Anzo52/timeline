@@ -2,7 +2,10 @@
 # This is for usage with docker, which is the preferred setzp
 # Adjust and rename/copy it to .env
 # -----
-# This is where to look for your photos and videos, nothing will be changed or modified here
+# Published frontend image tag and local backend image tag
+IMAGE_VERSION=0.96
+
+# This is where to look for photos and videos. Uploads are written here.
 ASSET_PATH=/Users/johndoe/photos
 
 # Where to upload
@@ -38,7 +41,7 @@ RABBITMQ_DATA=/Users/johndoe/timeline/data/rabbitmq
 WORKERS_PROCESS=2
 
 # This is the password to access adminer
-# under http://<machine>:9091/adminer
+# under http://localhost:9091
 # with the root user
 DB_SUPER_USER_PW=example
 

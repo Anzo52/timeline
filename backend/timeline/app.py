@@ -39,7 +39,6 @@ def create_app(testing=False, cli=False, env=None):
     if env:
         app.config.from_pyfile(env)
     print(f"Application config for environment {app.config['ENV']}")
-    print(f"SQLALCHEMY_DATABASE_URI={app.config['SQLALCHEMY_DATABASE_URI']}")
     print(f"TESTING={app.config['TESTING']}")
     print(f"DEBUG={app.config['DEBUG']}")
     print(f"CREATE_DATABASE={app.config['CREATE_DATABASE']}")

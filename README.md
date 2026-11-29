@@ -100,10 +100,10 @@ Photos can be selected and added to existing or new Albums
 
 
 # How to use it
-The easiest way is to use Docker, resp. docker-compose 
-1. `wget https://raw.githubusercontent.com/hulk66/timeline/main/docker-compose.yml` 
-2. `wget https://raw.githubusercontent.com/hulk66/timeline/main/env`, modify the env file according to your needs and save it as `.env`. The following things have to be changed:
-   1. `ASSET_PATH` - this points to the directory where your assets are located. Timeline will recursively scan all Photos and Videos (JPG, HEIC, MOV, MP4). This is read-only: Timeline will not change anything in here.
+The easiest way is to use Docker and Docker Compose.
+1. Clone this repository and change into its directory.
+2. Copy `env` to `.env` and modify it according to your needs. The following things have to be changed:
+   1. `ASSET_PATH` - this points to the directory where your assets are located. Timeline recursively scans photos and videos (JPG, HEIC, MOV, MP4). The web service has write access for uploads; keep a backup of your originals.
    2. `PREVIEW_PATH`- For performance reasons this directory is used to generate all kinds of previews.
    3. `LOG_PATH`- This is where Timeline does the logging. Most important here is the `process_worker.log`.
    4. `DATABASE_DATA` - Here is where all data from mariaDB is saved
@@ -117,16 +117,45 @@ The easiest way is to use Docker, resp. docker-compose
 
    Important: **All directories have to exist**. They won't be created. 
 
-Once you have the `.env` file in place run it with 
-`docker-compose up` or `docker-compose up -d` to run it in the background. 
+Once you have the `.env` file in place, build the backend from this checkout and start the services:
+
+```sh
+docker compose config --quiet
+docker compose build webapp
+docker compose up -d
+```
+
+The backend build uses the published `hulk66/timeline_be:0.96` runtime image as
+its base because the former `timeline_be_base:0.96` image is not public.
+The frontend and supporting services use published images. Rebuilding the backend
+is necessary to include changes in this checkout; simply pulling the published
+backend image does not include them. The published backend image is only
+available for amd64. These images and dependencies are old, and a full
+deployment has not yet been verified on current systems. Try a new installation
+with test photos and separate data directories before upgrading an existing one.
 
 Given everything is downloaded from Dockerhub (mariaDB, RabbitMQ ...) it may take 3-4 minutes to start up all containers depending on the system.
 
 If all containers are up and running you should be able to see some change in the `worker.log` in the specified `LOG_PATH`.
 
 * To access Timeline go to `http://<whereever_it_runs>:9090/timeline`. 
-* In case you are interested in some internals you can also go to `http://<whereever_it_runs>:9091` to reach adminer and have a look into the underlying database. The user is "root" and the password is the one you have specified in the `.env` (example)
-* There is also running the user interface for RabbitMQ under `http://<whereever_it_runs>:15672`. Username and Password is per default guest/guest
+* Adminer is available on the Docker host at `http://localhost:9091`; use `root` and the password configured in `.env`.
+* RabbitMQ's management interface is available on the Docker host at `http://localhost:15672` (default credentials: guest/guest).
+
+Redis, MariaDB, Adminer, RabbitMQ, and the backend API are bound to localhost
+on the Docker host. Use an SSH tunnel or an explicit Compose override if remote
+administrative access is needed. The frontend on port 9090 remains reachable
+on the network and does **not** enable authentication by default. Keep it on a
+trusted network or put it behind an authenticated reverse proxy; do not expose
+it directly to the internet. The shipped internal service credentials and
+container images are legacy defaults, not a complete security hardening.
+
+### Baseline checks
+
+The CI workflow checks Compose configuration, Python syntax, and the frontend
+production build. The current backend tests require additional services, model
+files, or local data and are not yet run by CI. The legacy frontend build uses
+Node.js 16; this is a temporary baseline, not a supported production runtime.
 
 When running for the first time give it some time to start and process initially some photos. Timeline is doing a "sectioning" of photos. Photos are sorted chronological in sections. A section is a set of photos (300-500) that are chronological next to each other. This section information is then used on the frontend side in order order to load the related photos. More importantly a section of photos is also unloaded if not visible anymore. Otherwise the browser is getting slower once it comes close to 1000 photos to be displayed.
 
