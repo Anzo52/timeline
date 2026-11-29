@@ -16,7 +16,6 @@ GNU General Public License for more details.
 '''
  
 from celery.signals import celeryd_after_setup, worker_process_init, worker_init, celeryd_init, worker_ready
-from amqp.exceptions import NotFound
 from timeline.app import create_app, setup_logging
 from timeline.extensions import celery, db
 from timeline.tasks.crud_tasks import schedule_next_compute_sections, init_status
@@ -41,14 +40,9 @@ def setup():
     setup_logging("timeline", flask_app, 'process_worker.log')
     setup_logging("celery.worker.autoscale", flask_app, 'celery.log')
     
-    # make sure the backgound tasks queue is purged
-    # This only works with AMQP 
-    with celery.connection_for_write() as conn:
-        try:
-            count = celery.amqp.queues['beat'].bind(conn).purge()
-            logger.debug("Purged %d messages from beat - should be 2", count)
-        except NotFound:
-            logger.debug("Beat queue not created, normal during first start")
+    # Do not purge the beat queue during worker startup. It contains
+    # delayed one-off jobs (for example, sectioning and face grouping).
+    # Purging it here would silently discard pending work on every restart.
 
     # make sure Status is reset, this is important in case the worker crashed during the sectioning
     with flask_app.app_context():
